@@ -1,0 +1,6 @@
+rootProject.name = 'concert-msa-project'
+
+include 'user-service'
+include 'concert-service'
+include 'order-service'
+include 'payment-service'
