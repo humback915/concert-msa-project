@@ -44,6 +44,21 @@ docker compose down -v
 
 Shared infra: Redis (port 6380), Kafka (port 9092).
 
+## Frontend (concert-front)
+
+React 19 + Vite 8 + TypeScript + Tailwind CSS 4. `npm run dev`로 http://localhost:3000에서 실행.
+
+```bash
+cd concert-front
+npm install
+npm run dev        # 개발 서버 (port 3000)
+npx tsc --noEmit   # 타입 체크
+```
+
+Vite proxy로 `/api/*` 요청을 백엔드 서비스로 라우팅. 세션 기반 인증 (JSESSIONID 쿠키, `withCredentials: true`).
+
+**좌석 선택 플로우**: 2단계 UI — 구역도(VenueMap)에서 구역 선택 후 해당 구역의 좌석 상세(SeatMap) 표시. hold된 좌석은 `heldSeatIds` ref로 추적하여 중복 API 호출 방지. 페이지 이탈 시 `PATCH /api/seats/:seatId/release`로 좌석 즉시 해제. 타이머는 백엔드 UTC 시간을 `parseUtcDate()`로 변환.
+
 ## Sub-Documents
 
 | Document                                             | Description                                                     |
@@ -53,6 +68,7 @@ Shared infra: Redis (port 6380), Kafka (port 9092).
 | [.claude/test.md](.claude/test.md)                   | 테스트 프레임워크, 작성 패턴, 실행 명령, 커버리지 현황               |
 | [.claude/api-spec.md](.claude/api-spec.md)           | 전체 API 엔드포인트 카탈로그 (4개 서비스)                          |
 | [.claude/memory.md](.claude/memory.md)               | 프로젝트 결정사항, 서비스별 특이점, 인프라 주의사항                   |
+| [docs/FRONTEND.md](docs/FRONTEND.md)                 | 프론트엔드 구현 계획, 페이지별 명세, Vite proxy 설정               |
 
 ## Agents
 

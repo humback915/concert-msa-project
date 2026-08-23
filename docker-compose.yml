@@ -172,6 +172,8 @@ services:
       SPRING_DATA_REDIS_PORT: 6379
       SPRING_KAFKA_BOOTSTRAP_SERVERS: msa-kafka:29092
       SERVICE_ORDER_URL: http://msa-order-service:8083
+      TOSS_CLIENT_KEY: ${TOSS_CLIENT_KEY}
+      TOSS_SECRET_KEY: ${TOSS_SECRET_KEY}
     depends_on:
       mysql-payment:
         condition: service_healthy

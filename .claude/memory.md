@@ -41,6 +41,15 @@ JWT 대신 Redis-backed HTTP Session을 사용. `@EnableRedisHttpSession`으로 
 - 서비스 간 호출 없음
 - 테스트 없음
 
+## 프론트엔드 주의사항
+
+- **타임존**: 백엔드 Docker 컨테이너는 UTC로 동작. `expiredDate` 등 날짜 문자열에 타임존 정보가 없으므로 프론트엔드에서 `'Z'` 접미사를 붙여 UTC로 파싱해야 함 (`useReservationTimer.ts`의 `parseUtcDate()`)
+- **좌석 hold 중복 방지**: 백엔드의 `POST /api/reservations/hold`는 reservation_seats에 항상 append하고 중복 체크 없음. 프론트엔드에서 `heldSeatIds` ref로 이미 hold된 좌석을 추적하여 API 재호출 방지
+- **이탈 시 좌석 release**: `SeatSelectPage` 언마운트 또는 `beforeunload` 시 `PATCH /api/seats/:seatId/release` 호출. 주문 페이지 이동 시에는 `navigatingToOrder` ref로 release 건너뜀
+- **2단계 좌석 선택 UI**: 구역도(VenueMap) → 좌석 상세(SeatMap) 2단계 플로우. VenueMap은 공연장 시각적 배치도(VIP 전체→R/S/A 중앙→B/C 좌우). 전체 좌석 데이터를 client-side에서 구역별 필터링. `selectedSection` state로 단계 전환 (`null` = 구역도, `'VIP'` 등 = 좌석 상세). 기존 HOLDING 예약 복원 시 해당 구역으로 자동 진입
+- **MySQL 한글 인코딩**: Docker exec 시 `--default-character-set=utf8mb4` 필수
+- **Toss 클라이언트 키**: 환경변수 `VITE_TOSS_CLIENT_KEY`로 주입 (`.env` 파일)
+
 ## 인프라 주의사항
 
 - **Redis 포트**: 외부 `6380` (호스트) → 내부 `6379` (컨테이너). Docker Compose에서 포트 매핑 주의
